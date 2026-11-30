@@ -1,0 +1,187 @@
+/* ============================================================
+   Печать: интерактив скрывается, остаётся читаемый документ.
+   Отдельный A4-PDF для HR собирается из public/resume.html,
+   но и печать текущей страницы не должна быть мусором.
+   ============================================================ */
+
+@media print {
+  :root {
+    --ink-deep: #fff;
+    --ink-panel: #fff;
+    --ink-raise: #fff;
+    --ink-line: #b9c3d0;
+    --sky: #1f3550;
+    --sky-soft: #16232f;
+    --smoke: #55657a;
+    --signal: #7a6a00;
+  }
+
+  @page {
+    size: A4;
+    margin: 16mm 14mm;
+  }
+
+  body {
+    background: #fff !important;
+    color: #16232f !important;
+    font-size: 10.5pt;
+    overflow: visible;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  .top,
+  .rail,
+  .dock,
+  .skip,
+  .mode,
+  .icon-btn,
+  .btn,
+  .btn-row,
+  .sql-chips,
+  .editor,
+  .board,
+  .title,
+  .schema-hint,
+  .access-actions,
+  .order,
+  details summary {
+    display: none !important;
+  }
+
+  .app {
+    min-height: auto;
+  }
+
+  .wrap,
+  .wrap-narrow {
+    width: 100%;
+    max-width: none;
+  }
+
+  .stage {
+    padding: 0;
+  }
+
+  .panel {
+    border: 1px solid #b9c3d0;
+    background: #fff;
+    break-inside: avoid;
+    margin-bottom: 8pt;
+  }
+
+  .panel-head {
+    background: #eef2f7;
+    border-bottom: 1px solid #b9c3d0;
+  }
+
+  .panel-title,
+  .act-title,
+  h1,
+  h2,
+  h3,
+  h4,
+  b,
+  strong {
+    color: #0c1826 !important;
+  }
+
+  .act-title {
+    font-size: 20pt;
+  }
+
+  .lead,
+  .act-sub,
+  p,
+  li {
+    color: #22303d !important;
+  }
+
+  .act-duty {
+    color: #55657a !important;
+    border-top-color: #b9c3d0;
+  }
+
+  .chip {
+    border-color: #b9c3d0;
+    color: #22303d;
+  }
+
+  .kv {
+    border-bottom-color: #dde3ea;
+  }
+  .kv-k {
+    color: #55657a;
+  }
+  .kv-v {
+    color: #0c1826;
+  }
+
+  .log {
+    border-color: #b9c3d0;
+    background: #fbfcfe;
+  }
+  .log-row {
+    border-bottom-color: #e3e8ee;
+    color: #22303d;
+  }
+  .log-at {
+    color: #55657a;
+  }
+  .log-text {
+    color: #22303d !important;
+  }
+
+  .rtable-wrap {
+    border-color: #b9c3d0;
+    background: #fff;
+  }
+  .rtable th {
+    background: #eef2f7;
+    color: #16232f;
+  }
+  .rtable td {
+    color: #22303d;
+    border-bottom-color: #e3e8ee;
+  }
+
+  .verdict {
+    border-color: #b9c3d0;
+    background: #fbfcfe;
+    color: #22303d;
+    animation: none;
+  }
+
+  .score {
+    background: #f4f7fa;
+    border-color: #b9c3d0;
+  }
+  .score-num {
+    color: #0c1826;
+  }
+
+  .plan-card {
+    background: #fbfcfe;
+    border-color: #b9c3d0;
+  }
+
+  .contact-link {
+    background: #fff;
+  }
+  .contact-link b {
+    color: #0c1826;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 8pt;
+    color: #55657a;
+    word-break: break-all;
+  }
+
+  .act-head {
+    margin-bottom: 10pt;
+  }
+}

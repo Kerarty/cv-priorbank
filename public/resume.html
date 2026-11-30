@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Кукар Ярослав — специалист по сопровождению программного обеспечения</title>
+<style>
+  /* ATS-версия: одна колонка, никаких таблиц для вёрстки, только текст и правила.
+     Печатается в PDF headless-браузером: scripts/make-pdf.sh */
+  @page { size: A4; margin: 14mm 15mm; }
+
+  :root {
+    --ink: #12202e;
+    --body: #26333f;
+    --muted: #5a6b7c;
+    --rule: #c9d3de;
+    --accent: #7a6800;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "PT Sans", Arial, Helvetica, sans-serif;
+    font-size: 9.6pt;
+    line-height: 1.42;
+    color: var(--body);
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  h1, h2, h3 { margin: 0; color: var(--ink); }
+  p { margin: 0 0 5pt; }
+  ul { margin: 0 0 5pt; padding-left: 13pt; }
+  li { margin-bottom: 2.5pt; }
+
+  .page { max-width: 180mm; margin: 0 auto; }
+
+  /* --- шапка --- */
+  header { border-bottom: 1.6pt solid var(--ink); padding-bottom: 7pt; margin-bottom: 11pt; }
+  h1 { font-size: 20pt; letter-spacing: -0.4pt; line-height: 1.1; }
+  .role { font-size: 10.6pt; font-weight: 600; color: var(--accent); margin-top: 2pt; }
+  .contacts { margin-top: 5pt; font-size: 9pt; color: var(--muted); }
+  .contacts a { color: var(--body); text-decoration: none; }
+  .contacts span + span::before { content: " · "; color: var(--rule); }
+
+  /* --- секции --- */
+  section { margin-bottom: 10pt; }
+  h2 {
+    font-size: 9.6pt;
+    text-transform: uppercase;
+    letter-spacing: 0.7pt;
+    border-bottom: 0.7pt solid var(--rule);
+    padding-bottom: 2pt;
+    margin-bottom: 6pt;
+  }
+
+  .entry { margin-bottom: 7pt; }
+  .entry:last-child { margin-bottom: 0; }
+  .entry-head { display: block; margin-bottom: 1.5pt; }
+  .entry-title { font-weight: 700; color: var(--ink); }
+  .entry-meta { font-size: 8.8pt; color: var(--muted); }
+
+  .summary p { margin-bottom: 4.5pt; }
+
+  /* навыки — компактный список без графиков */
+  .skills { columns: 1; }
+  .skill { margin-bottom: 3.2pt; }
+  .skill-name { font-weight: 600; color: var(--ink); }
+  .skill-note { color: var(--muted); }
+
+  .gap-list li { color: var(--body); }
+
+  footer { margin-top: 12pt; padding-top: 6pt; border-top: 0.7pt solid var(--rule); font-size: 8.4pt; color: var(--muted); }
+
+  @media print {
+    body { font-size: 9.4pt; }
+    a[href^="mailto"] { color: var(--body); }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>Кукар Ярослав Михайлович</h1>
+    <p class="role">Специалист по сопровождению программного обеспечения · отдел аналитики и управления данными</p>
+    <p class="contacts">
+      <span>Минск</span>
+      <span><a href="mailto:kukar.yar@gmail.com">kukar.yar@gmail.com</a></span>
+      <span>+375 44 783-84-89</span>
+      <span><a href="https://t.me/Kerarty">t.me/Kerarty</a></span>
+      <span><a href="https://github.com/Kerarty">github.com/Kerarty</a></span>
+    </p>
+  </header>
+
+  <section class="summary">
+    <h2>Кратко</h2>
+    <p>Студент 4 курса БГУИР, специальность «Информационные системы и технологии», выпуск в 2027 году. Иду в сопровождение банковских систем с технической стороны: SQL, реляционные базы данных, клиент-серверные системы, тестирование API, разбор данных до первопричины. Готов к графику с дежурствами, включая ночные смены и выходные.</p>
+    <p>К вакансии приложен интерактивный кейс «Ночная смена на LDWH»: в браузере поднимается учебное хранилище, и смена проходит целиком — классификация заявок по ITSM, поиск разрыва в регламентной цепочке, разбор инцидента, SQL-сверка расхождений на 1 237 счетах, управление правами доступа, окно обновления с откатом. Кейс доступен по запросу и по ссылке на GitHub.</p>
+  </section>
+
+  <section>
+    <h2>Опыт и проекты</h2>
+
+    <div class="entry">
+      <p class="entry-head">
+        <span class="entry-title">АС учёта деятельности парикмахерской</span>
+        <span class="entry-meta"> — курсовой проект, БГУИР, «Программирование сетевых приложений», 2025</span>
+      </p>
+      <ul>
+        <li>Клиент-серверная система: JavaFX-клиент с тремя ролями, многопоточный TCP-сервер с пулом обработчиков.</li>
+        <li>Слой DAO поверх MySQL через JDBC: 9 сущностей, транзакции, агрегированные отчёты по заказам и загрузке сотрудников.</li>
+        <li>Хэширование паролей jBCrypt; автотесты JUnit 5, Mockito, H2.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <p class="entry-head">
+        <span class="entry-title">Скрипты тестирования HSM REST API</span>
+        <span class="entry-meta"> — практика, Python</span>
+      </p>
+      <ul>
+        <li>Скрипты приёмочного тестирования REST API модуля безопасности (HSM).</li>
+        <li>Проверка ответов и сенсорных данных по контрактам API, работа с TLS и самоподписанными сертификатами, пакетные запросы.</li>
+        <li>Задокументированные расхождения фактических ответов со спецификацией.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <p class="entry-head">
+        <span class="entry-title">SDK играбельной рекламы</span>
+        <span class="entry-meta"> — собственный проект, TypeScript, лицензия MIT</span>
+      </p>
+      <ul>
+        <li>Движко-независимый SDK с адаптерами к внешним рекламным сетям; изоляция протокола от продукта.</li>
+        <li>194 юнит-теста, непрерывная интеграция на каждый коммит.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <p class="entry-head">
+        <span class="entry-title">Серия интерактивных резюме-приложений</span>
+        <span class="entry-meta"> — портфолио, более 20 приложений</span>
+      </p>
+      <ul>
+        <li>Веб-приложения с симуляциями и дашбордами под конкретные вакансии: сборка Vite, деплой GitHub Pages, печать в PDF, доступность.</li>
+        <li>В том числе кейс сопровождения LDWH: исполнение SQL в браузере, сверка контрольных сумм, корректирующие операции.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Навыки</h2>
+    <div class="skills">
+      <div class="skill">
+        <span class="skill-name">SQL</span>
+        <span class="skill-note"> — JOIN, подзапросы, CTE, оконные функции, агрегирование, разбор расхождений; MySQL, SQLite. Анализ плана запроса и индекс.</span>
+      </div>
+      <div class="skill">
+        <span class="skill-name">Реляционные БД</span>
+        <span class="skill-note"> — проектирование схем, DAO, транзакции, контрольные суммы (MySQL, JDBC, H2).</span>
+      </div>
+      <div class="skill">
+        <span class="skill-name">Тестирование</span>
+        <span class="skill-note"> — приёмочное тестирование API, JUnit 5, Mockito, smoke-проверки после изменений.</span>
+      </div>
+      <div class="skill">
+        <span class="skill-name">Операционные системы и сети</span>
+        <span class="skill-note"> — Windows, Linux (командная строка, файлы, процессы); TCP/IP, TLS, сокеты, HTTP.</span>
+      </div>
+      <div class="skill">
+        <span class="skill-name">Инструменты</span>
+        <span class="skill-note"> — Git, Docker, Vite, REST, JSON/XML, Swagger, Jira и Confluence (базово).</span>
+      </div>
+      <div class="skill">
+        <span class="skill-name">ITSM и банковский учёт</span>
+        <span class="skill-note"> — процессы инцидент / запрос / проблема / изменение, приоритизация; сущности счёт, проводка, остаток, договор, курс валют.</span>
+      </div>
+      <div class="skill">
+        <span class="skill-name">Языки</span>
+        <span class="skill-note"> — Java, Python, TypeScript/JavaScript; SQL.</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Образование</h2>
+    <p class="entry-head">
+      <span class="entry-title">Белорусский государственный университет информатики и радиоэлектроники (БГУИР)</span>
+      <span class="entry-meta"> — 2023–2027</span>
+    </p>
+    <p>Факультет информационных технологий и управления, специальность «Информационные системы и технологии». 4-й курс, выпуск в 2027 году.</p>
+  </section>
+
+  <section>
+    <h2>Чего пока нет — говорю прямо</h2>
+    <ul class="gap-list">
+      <li>Нет промышленной эксплуатации Oracle, PostgreSQL и MSSQL: работал с MySQL и SQLite, диалекты и планы запросов Oracle освою в первый месяц.</li>
+      <li>С LDWH, SSAS, Power BI и системой «Аналитика и отчётность» не работал; рассчитываю на обучение в банке и наставника.</li>
+      <li>Нет производственного опыта банковского учёта и АБС: понимаю сущности и модель данных, но не процессы банка.</li>
+      <li>Опыта ночных дежурств в ИТ пока нет; график с дежурствами принимаю осознанно.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>План на первые 90 дней</h2>
+    <p><span class="entry-title">30 дней.</span> Обучение по LDWH, регламентам загрузки и процедурам дежурства; разбор схемы данных; освоение ITSM-системы банка. <span class="entry-title">60 дней.</span> Самостоятельные регламентные проверки и типовые запросы к DWH, участие в разборах инцидентов под наставником, допуски по ИБ и доступам. <span class="entry-title">90 дней.</span> Самостоятельные дежурства по графику, участие в окнах обновления, предложение по улучшению мониторинга или регламента.</p>
+  </section>
+
+  <footer>
+    Резюме в интерактивной форме и исходный код кейса: github.com/Kerarty. Учебный кейс не является официальным материалом банка, данные синтетические.
+  </footer>
+
+</div>
+</body>
+</html>

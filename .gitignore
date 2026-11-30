@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+
+# временные профили браузера и рабочие скриншоты
+.edge-*/
+.shots-tmp/
+shots/

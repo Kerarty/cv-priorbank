@@ -1,0 +1,23 @@
+{
+  "name": "cv-priorbank",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Интерактивное резюме: ночная смена дежурного LDWH — Приорбанк, отдел аналитики и управления данными",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "pdf": "bash scripts/make-pdf.sh"
+  },
+  "devDependencies": {
+    "@types/sql.js": "^1.16.1",
+    "typescript": "~5.6.3",
+    "vite": "^6.4.6"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/mulish": "^5.3.0",
+    "sql.js": "^1.17.0"
+  }
+}

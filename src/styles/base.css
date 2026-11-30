@@ -1,0 +1,745 @@
+/* ==========================================================================
+   CV-PRIORBANK · «Ночная смена LDWH»
+   Палитра и шрифт — с сайта Приорбанка: Mulish + инк/жёлтый/голубые заливки.
+   Форма: пульт дежурного. Свет — ночной, поэтому поверхности не чёрные,
+   а холодный графит; жёлтый работает как сигнал, а не как заливка.
+   ========================================================================== */
+
+:root {
+  /* — палитра банка — */
+  --ink: #172536;          /* основной тёмный (--pp-ink) */
+  --ink-deep: #0c1826;     /* ночной грунт */
+  --ink-panel: #142234;    /* поверхности панелей */
+  --ink-raise: #1b2c42;    /* поднятая поверхность */
+  --ink-line: #27394f;     /* линии на тёмном */
+
+  --signal: #ffe000;       /* жёлтый логотипа */
+  --signal-dim: #c9b203;
+  --sky: #c4e3eb;          /* --pp-blue */
+  --sky-soft: #e7f0fb;     /* --pp-soft-blue */
+  --line-light: #c1d6f0;   /* --pp-line */
+  --smoke: #75808a;        /* серый сайта */
+  --mist: #f5f6f9;
+
+  --ok: #35b37e;
+  --fail: #d52a1e;
+  --warn: #e8a13a;
+
+  /* — типографика — */
+  --sans: "Mulish Variable", "Mulish", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "Courier New", monospace;
+
+  /* — шкала — */
+  --t-xs: 0.6875rem;
+  --t-sm: 0.8125rem;
+  --t-base: 0.9375rem;
+  --t-md: 1.0625rem;
+  --t-lg: 1.25rem;
+  --t-xl: 1.75rem;
+  --t-2xl: 2.25rem;
+  --t-3xl: clamp(2.1rem, 7.4vw, 4.25rem);
+
+  /* — сетка и ритм — */
+  --gutter: clamp(16px, 4.6vw, 32px);
+  --measure: 68ch;
+  --radius: 2px;          /* почти острые углы: пульт, не соцсеть */
+  --radius-lg: 4px;
+
+  /* — движение — */
+  --ease: cubic-bezier(0.2, 0.7, 0.25, 1);
+  --fast: 140ms;
+  --base: 260ms;
+  --slow: 520ms;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--ink-deep);
+  color: var(--sky-soft);
+  font-family: var(--sans);
+  font-size: var(--t-base);
+  line-height: 1.55;
+  font-weight: 420;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Ночной свет: два мягких источника, без «градиентных пятен» под каждой карточкой */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120vw 70vh at 82% -10%, rgba(196, 227, 235, 0.10), transparent 62%),
+    radial-gradient(90vw 60vh at 6% 104%, rgba(255, 224, 0, 0.05), transparent 58%);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--signal);
+  color: var(--ink-deep);
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: var(--signal);
+  color: var(--ink-deep);
+  padding: 12px 20px;
+  font-weight: 800;
+}
+.skip:focus {
+  left: 12px;
+  top: 12px;
+}
+
+/* ============================ типографика ============================ */
+
+h1, h2, h3, h4, p, ul, ol, figure {
+  margin: 0;
+}
+
+h1, h2, h3, h4 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.display {
+  font-size: var(--t-3xl);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+.lead {
+  font-size: var(--t-md);
+  line-height: 1.5;
+  color: var(--sky);
+  max-width: 54ch;
+  text-wrap: pretty;
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--smoke);
+}
+
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+strong {
+  font-weight: 700;
+  color: #fff;
+}
+
+/* ============================ каркас ============================ */
+
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.wrap {
+  width: min(100% - var(--gutter) * 2, 1180px);
+  margin-inline: auto;
+}
+
+.wrap-narrow {
+  width: min(100% - var(--gutter) * 2, 860px);
+  margin-inline: auto;
+}
+
+/* ============================ шапка-статус ============================ */
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--ink-deep) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: 1px solid var(--ink-line);
+}
+
+.top-in {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding-block: 8px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+/* Знак: две наклонные полосы по мотивам логотипа, но абстрактно */
+.brand-mark {
+  display: grid;
+  gap: 2px;
+  flex: none;
+}
+.brand-mark i {
+  display: block;
+  width: 15px;
+  height: 4px;
+  background: var(--signal);
+  transform: skewX(-24deg);
+}
+.brand-mark i:last-child {
+  width: 9px;
+  background: var(--sky);
+  opacity: 0.7;
+}
+
+.brand-text {
+  display: grid;
+  min-width: 0;
+}
+.brand-text b {
+  font-size: var(--t-sm);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.brand-text span {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--smoke);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 1100px) {
+  /* В шапке оставляем только самое важное — длинная подпись не влезает */
+  .brand-text span {
+    display: none;
+  }
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+/* переключатель режима */
+.mode {
+  display: flex;
+  padding: 2px;
+  border: 1px solid var(--ink-line);
+  border-radius: 999px;
+  background: var(--ink-panel);
+}
+.mode button {
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--smoke);
+  transition: color var(--fast) var(--ease), background var(--fast) var(--ease);
+  min-height: 28px;
+}
+.mode button[aria-pressed="true"] {
+  background: var(--signal);
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.mode button:hover:not([aria-pressed="true"]) {
+  color: var(--sky);
+}
+
+/* ============================ рейл смены ============================ */
+
+.rail {
+  position: relative;
+  border-bottom: 1px solid var(--ink-line);
+  background: var(--ink-deep);
+}
+
+.rail-track {
+  position: relative;
+  height: 34px;
+}
+
+.rail-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--ink-line);
+}
+
+/* заполненная часть смены */
+.rail-fill {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, var(--signal-dim), var(--signal));
+  transition: width var(--slow) var(--ease);
+  transform-origin: left;
+}
+
+.rail-marks {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rail-mark {
+  position: absolute;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+}
+
+.rail-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink-line);
+  transition: all var(--base) var(--ease);
+}
+.rail-mark[data-state="done"] .rail-dot {
+  background: var(--signal-dim);
+}
+.rail-mark[data-state="current"] .rail-dot {
+  width: 9px;
+  height: 9px;
+  background: var(--signal);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 18%, transparent);
+}
+.rail-mark[data-state="locked"] .rail-dot {
+  background: #36495f;
+}
+
+.rail-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--smoke);
+  letter-spacing: 0.02em;
+}
+.rail-mark[data-state="current"] .rail-label {
+  color: var(--signal);
+}
+
+/* мобильная версия рейла — крупнее, под палец */
+.rail-mobile {
+  display: none;
+}
+
+/* ============================ экран акта ============================ */
+
+.stage {
+  flex: 1;
+  padding-block: clamp(24px, 5vw, 52px) clamp(56px, 9vw, 96px);
+}
+
+.act-head {
+  display: grid;
+  gap: 14px;
+  margin-bottom: clamp(22px, 4vw, 34px);
+}
+
+.act-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--ink-line);
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--sky);
+  white-space: nowrap;
+}
+.chip-signal {
+  border-color: color-mix(in srgb, var(--signal) 46%, transparent);
+  color: var(--signal);
+  background: color-mix(in srgb, var(--signal) 8%, transparent);
+}
+.chip-ok {
+  border-color: color-mix(in srgb, var(--ok) 46%, transparent);
+  color: var(--ok);
+}
+
+.act-title {
+  font-size: clamp(1.7rem, 5.6vw, 2.9rem);
+}
+
+.act-sub {
+  font-size: var(--t-md);
+  color: var(--sky);
+  max-width: 58ch;
+  text-wrap: pretty;
+}
+
+.act-duty {
+  display: flex;
+  gap: 9px;
+  align-items: baseline;
+  padding-top: 12px;
+  border-top: 1px solid var(--ink-line);
+  font-size: var(--t-sm);
+  color: var(--smoke);
+  max-width: 62ch;
+}
+.act-duty b {
+  color: var(--sky);
+  font-weight: 600;
+}
+
+/* ============================ панели и карточки ============================ */
+
+.panel {
+  background: var(--ink-panel);
+  border: 1px solid var(--ink-line);
+  border-radius: var(--radius);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--ink-line);
+  min-height: 42px;
+}
+
+.panel-title {
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--sky);
+  font-weight: 500;
+  /* Код заявки и статусная плашка не должны слипаться */
+  margin-right: auto;
+  padding-right: 6px;
+}
+
+.panel-body {
+  padding: 14px;
+}
+
+/* ============================ кнопки ============================ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;          /* тач-цель */
+  padding: 10px 18px;
+  border: 1px solid var(--ink-line);
+  border-radius: var(--radius);
+  background: var(--ink-raise);
+  color: var(--sky-soft);
+  font-weight: 600;
+  font-size: var(--t-base);
+  letter-spacing: -0.005em;
+  transition:
+    transform var(--fast) var(--ease),
+    background var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+.btn:hover {
+  border-color: var(--sky);
+  background: #22344c;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: var(--ink-deep);
+  font-weight: 800;
+}
+.btn-primary:hover {
+  background: #fff04d;
+  border-color: #fff04d;
+}
+
+.btn-ghost {
+  background: transparent;
+}
+
+.btn-sm {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: var(--t-sm);
+}
+
+.btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 20px;
+}
+
+/* ============================ фокус-навигация снизу (мобилка) ============================ */
+
+.dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  display: none;
+  gap: 8px;
+  padding: 8px var(--gutter) calc(8px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--ink-deep) 92%, transparent);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--ink-line);
+}
+
+/* ============================ утилиты ============================ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.stack {
+  display: grid;
+  gap: var(--stack-gap, 14px);
+}
+
+.hr {
+  height: 1px;
+  background: var(--ink-line);
+  border: 0;
+  margin: 0;
+}
+
+.note {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-left: 2px solid var(--signal);
+  background: color-mix(in srgb, var(--signal) 6%, var(--ink-panel));
+  font-size: var(--t-sm);
+  color: var(--sky);
+  text-wrap: pretty;
+}
+.note b {
+  color: #fff;
+}
+
+/* ============================ мобильная адаптация ============================ */
+
+@media (max-width: 760px) {
+  body {
+    font-size: 0.9375rem;
+  }
+
+  .top-in {
+    min-height: 52px;
+  }
+
+  .brand-text span {
+    display: none;
+  }
+
+  /* Рейл: переезжает в горизонтальные чипы актов — читаемые и нажимаемые */
+  .rail-track {
+    display: none;
+  }
+
+  .rail-mobile {
+    display: flex;
+    gap: 6px;
+    padding-block: 7px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+  .rail-mobile::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rail-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    min-height: 40px;
+    padding: 8px 11px;
+    border: 1px solid var(--ink-line);
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.03em;
+    color: var(--smoke);
+    scroll-snap-align: center;
+    transition: all var(--base) var(--ease);
+  }
+  .rail-step[data-state="done"] {
+    color: var(--sky);
+    border-color: #33465c;
+  }
+  .rail-step[data-state="current"] {
+    color: var(--ink-deep);
+    background: var(--signal);
+    border-color: var(--signal);
+    font-weight: 700;
+  }
+  .rail-step[data-state="locked"] {
+    opacity: 0.5;
+  }
+  .rail-step i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.6;
+  }
+
+  .stage {
+    padding-block: 22px 96px;
+  }
+
+  /* Нижняя навигация вместо кнопок в конце — всегда под большим пальцем */
+  .dock {
+    display: flex;
+  }
+  .dock .btn {
+    flex: 1;
+  }
+
+  .panel-body {
+    padding: 12px;
+  }
+
+  .act-duty {
+    font-size: 0.8125rem;
+  }
+
+  /* Переключатель режима и бренд — под палец, не мельче 40px */
+  .mode button {
+    min-height: 40px;
+    padding: 9px 12px;
+  }
+  .brand {
+    min-height: 40px;
+    align-items: center;
+  }
+}
+
+/* Очень узкие экраны */
+@media (max-width: 380px) {
+  :root {
+    --gutter: 14px;
+  }
+  .mode button {
+    padding: 6px 8px;
+    font-size: 9px;
+  }
+}
