@@ -6,6 +6,9 @@
 Вместо списка навыков — одна ночная смена: приём заявок, мониторинг регламента, инцидент,
 SQL-сверка расхождений, доступы, окно обновления, передача смены. Проходится за 6–8 минут.
 
+**Онлайн:** https://kerarty.github.io/cv-priorbank/ ·
+**PDF для HR:** [resume.pdf](https://kerarty.github.io/cv-priorbank/resume.pdf)
+
 **Кандидат:** Кукар Ярослав Михайлович · БГУИР, 4 курс, выпуск 2027 · Минск
 ([GitHub](https://github.com/Kerarty), [Telegram](https://t.me/Kerarty))
 
@@ -89,7 +92,6 @@ npm run dev       # http://localhost:5173
 npm run build     # tsc + vite build → dist/
 npm run preview
 ```
-
 Сброс прогресса: добавьте `#reset` к адресу или нажмите ⟲ в шапке.
 
 ### Docker
