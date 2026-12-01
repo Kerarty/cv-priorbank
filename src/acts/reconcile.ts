@@ -192,7 +192,7 @@ function labPanel(s: ShiftState): HTMLElement {
       'div',
       { class: 'panel-head' },
       h('span', { class: 'panel-title' }, isEngineer ? 'SQL-консоль' : 'Сверка: четыре запроса'),
-      chip(isEngineer ? 'режим инженера' : 'режим HR'),
+      chip(isEngineer ? 'режим инженера' : 'режим рекрутера'),
     ),
   );
 
