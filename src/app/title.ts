@@ -88,11 +88,23 @@ export function titleScreen(): HTMLElement {
     ),
   );
 
-  // Три входа: 40 секунд, 2 минуты, вся смена
+  // Четыре входа: текст резюме, выжимка, первый акт, вся смена.
+  // Резюме стоит первым: если человек пришёл просто прочитать — он не должен искать.
   main.appendChild(
     h(
       'div',
       { class: 'entries' },
+      h(
+        'a',
+        { class: 'entry-card', href: '#resume' },
+        h('span', { class: 'entry-time mono' }, '1 минута'),
+        h(
+          'span',
+          { class: 'entry-body' },
+          h('b', {}, 'Просто резюме'),
+          h('span', {}, 'Документ без игры: навыки с честными уровнями, проекты, образование, пробелы'),
+        ),
+      ),
       h(
         'a',
         { class: 'entry-card', href: '#summary' },
@@ -100,7 +112,7 @@ export function titleScreen(): HTMLElement {
         h(
           'span',
           { class: 'entry-body' },
-          h('b', {}, 'Только выжимка'),
+          h('b', {}, 'Что проверяет кейс'),
           h('span', {}, 'Без игры: что проверено, что это значит, что спросить на интервью'),
         ),
       ),
@@ -141,16 +153,7 @@ export function titleScreen(): HTMLElement {
     h(
       'div',
       { class: 'title-sub' },
-      h('a', { class: 'btn btn-ghost btn-sm', href: '#resume' }, 'Просто резюме · текст'),
-      h(
-        'a',
-        {
-          class: 'btn btn-ghost btn-sm',
-          href: './resume.pdf',
-          download: 'Кукар_Ярослав_резюме_Приорбанк.pdf',
-        },
-        'PDF · A4',
-      ),
+      h('a', { class: 'btn btn-ghost btn-sm', href: './resume.pdf', download: 'Кукар_Ярослав_резюме_Приорбанк.pdf' }, 'PDF · A4'),
       h('span', { class: 'title-sub-note' }, 'Ошибки не блокируют: они записываются и объясняются'),
     ),
   );
