@@ -743,3 +743,9 @@ strong {
     font-size: 9px;
   }
 }
+
+.chip-warn {
+  border-color: color-mix(in srgb, var(--warn) 46%, transparent);
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
+}

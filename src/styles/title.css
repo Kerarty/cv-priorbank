@@ -478,3 +478,352 @@
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   Титул для найма: расшифровка LDWH и три входа
+   ========================================================================== */
+
+.explain {
+  padding: 11px 13px;
+  border-left: 2px solid var(--signal);
+  background: color-mix(in srgb, var(--signal) 6%, transparent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.explain p {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--sky);
+  text-wrap: pretty;
+  max-width: 54ch;
+}
+.explain b {
+  color: var(--signal);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* три входа: выжимка / первый акт / вся смена */
+.entries {
+  display: grid;
+  gap: 1px;
+  background: var(--ink-line);
+  border: 1px solid var(--ink-line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 620px) {
+  .entries {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.entry-card {
+  display: grid;
+  gap: 5px;
+  padding: 12px 13px;
+  text-align: left;
+  background: var(--ink-panel);
+  min-height: 84px;
+  align-content: start;
+  transition: background var(--fast) var(--ease);
+}
+.entry-card:hover {
+  background: var(--ink-raise);
+}
+
+.entry-card-main {
+  background: color-mix(in srgb, var(--signal) 10%, var(--ink-panel));
+}
+.entry-card-main:hover {
+  background: color-mix(in srgb, var(--signal) 16%, var(--ink-panel));
+}
+
+.entry-time {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--smoke);
+}
+.entry-card-main .entry-time {
+  color: var(--signal);
+}
+
+.entry-body {
+  display: grid;
+  gap: 3px;
+}
+.entry-body b {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.25;
+}
+.entry-body span {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--smoke);
+  text-wrap: pretty;
+}
+.entry-card-main .entry-body span {
+  color: var(--sky);
+}
+
+/* подпись под входами */
+.title-sub {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.title-sub-note {
+  font-size: 0.78rem;
+  color: var(--smoke);
+  font-family: var(--mono);
+}
+
+@media (max-width: 560px) {
+  .entry-card {
+    min-height: 72px;
+    padding: 11px 12px;
+  }
+  .entry-body b {
+    font-size: 0.86rem;
+  }
+  .entry-body span {
+    font-size: 0.75rem;
+  }
+  .title-sub-note {
+    font-size: 0.72rem;
+    line-height: 1.4;
+  }
+}
+
+/* ==========================================================================
+   #summary — выжимка на 2 минуты без интерактива
+   ========================================================================== */
+
+.summary-page {
+  min-height: 100dvh;
+  padding-block: clamp(16px, 3vw, 28px) clamp(30px, 5vw, 54px);
+}
+
+.summary-in {
+  display: grid;
+  gap: clamp(18px, 3vw, 28px);
+}
+
+.summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--ink-line);
+  flex-wrap: wrap;
+}
+
+.summary-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  font-size: var(--t-sm);
+  color: var(--sky);
+  transition: color var(--fast) var(--ease);
+}
+.summary-back:hover {
+  color: #fff;
+}
+
+.summary-stamp {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--signal);
+  border: 1px solid color-mix(in srgb, var(--signal) 38%, transparent);
+  padding: 3px 8px;
+  border-radius: 2px;
+}
+
+.summary-title {
+  display: grid;
+  gap: 10px;
+}
+.summary-title h1 {
+  font-size: clamp(1.9rem, 5.4vw, 2.8rem);
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+.summary-block {
+  display: grid;
+  gap: 9px;
+  padding-top: clamp(14px, 2.4vw, 20px);
+  border-top: 1px solid var(--ink-line);
+}
+
+.summary-block h2 {
+  font-size: 0.72rem;
+  font-family: var(--mono);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--signal);
+}
+
+.summary-block > div {
+  display: grid;
+  gap: 8px;
+}
+
+.summary-block p {
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--sky-soft);
+  text-wrap: pretty;
+  max-width: 68ch;
+}
+
+/* паспорт */
+.passport {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  border: 1px solid var(--ink-line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--ink-panel);
+}
+.passport-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.3fr) 1fr;
+  gap: 12px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--ink-line);
+  font-size: 0.86rem;
+}
+.passport-row:last-child {
+  border-bottom: 0;
+}
+.passport-row dt {
+  color: var(--smoke);
+}
+.passport-row dd {
+  margin: 0;
+  color: var(--sky-soft);
+  text-wrap: pretty;
+}
+
+/* список проверяемых качеств */
+.checks {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.checks li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 10px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--sky);
+  text-wrap: pretty;
+}
+.checks b {
+  color: #fff;
+  font-weight: 650;
+}
+.check-n {
+  font-size: 10px;
+  color: var(--signal);
+  padding-top: 3px;
+}
+
+/* подтверждение и пробелы */
+.proof-list,
+.gaps,
+.questions {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 17px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--sky-soft);
+  text-wrap: pretty;
+  max-width: 68ch;
+}
+.gaps b {
+  color: #ffcdc7;
+  font-weight: 650;
+}
+.questions li {
+  padding-left: 2px;
+}
+
+/* цитата вакансии */
+.quote {
+  margin: 4px 0 0;
+  padding: 11px 13px;
+  border-left: 2px solid var(--signal);
+  background: color-mix(in srgb, var(--signal) 6%, transparent);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--sky);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  text-wrap: pretty;
+}
+.quote .mono {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--signal);
+}
+
+.summary-actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+}
+
+.summary-foot {
+  display: grid;
+  gap: 5px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ink-line);
+  font-size: 11px;
+  color: var(--smoke);
+}
+.summary-foot a {
+  color: var(--sky);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--fast) var(--ease);
+}
+.summary-foot a:hover {
+  border-bottom-color: var(--sky);
+}
+.summary-foot .mono {
+  font-size: 9.5px;
+  opacity: 0.8;
+}
+
+@media (max-width: 560px) {
+  .passport-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .summary-actions .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media print {
+  .summary-page {
+    display: none !important;
+  }
+}

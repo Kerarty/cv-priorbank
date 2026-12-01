@@ -1,159 +1,204 @@
-/** Акт 7 · Передача смены: счёт, журнал, честный разговор о пробелах и план. */
+/**
+ * Акт 7 · Передача смены.
+ * Финал сделан не как отчёт о себе, а как выжимка для найма:
+ * паспорт, что проверено, сильные стороны, ошибки и вопросы для интервью.
+ * Всё копируется в буфер — чтобы вставить в заметку или письмо коллеге.
+ */
 
-import { h, on } from '../core/dom';
+import { h } from '../core/dom';
 import { store, type ShiftState } from '../core/state';
-import { PROFILE, shiftScore } from '../data/profile';
+import { PROFILE } from '../data/profile';
+import { buildReport } from '../core/report';
 import { chip } from '../ui/blocks';
 
 export function actHandover(s: ShiftState): HTMLElement {
-  const root = h('div', { class: 'stack', style: '--stack-gap:20px' });
-  const score = shiftScore(s);
+  const root = h('div', { class: 'stack', style: '--stack-gap:18px' });
+  const report = buildReport(s);
 
   root.appendChild(
     h(
       'div',
       { class: 'act-meta' },
       chip('06:00 · передача смены', 'signal'),
-      chip('журнал готов'),
+      chip(`верно ${report.ratio}`),
     ),
   );
 
-  // Счёт смены
-  const scoreCard = h('section', { class: 'score' });
-  scoreCard.appendChild(h('span', { class: 'score-num' }, `${score.score}`));
-  scoreCard.appendChild(
-    h(
-      'span',
-      { class: 'score-sub' },
-      `из ${score.total} баллов · ${verdictFor(score.score, score.total)}`,
-    ),
-  );
+  root.appendChild(passport(report.ratio, report.total));
+  root.appendChild(strengthsAndConcerns(report));
 
-  const rows = h('div', { class: 'score-list' });
-  for (const item of score.items) {
-    rows.appendChild(
-      h(
-        'div',
-        { class: 'score-row', 'data-got': item.got === 0 ? '0' : '1' },
-        h('span', {}, item.label),
-        h('span', {}, item.got === item.max ? `+${item.max}` : `${item.got} / ${item.max}`),
-      ),
-    );
-  }
-  scoreCard.appendChild(rows);
-  root.appendChild(scoreCard);
-
-  // Журнал
-  if (s.log.length) {
-    const logPanel = h('section', { class: 'panel' });
-    logPanel.appendChild(
-      h(
-        'div',
-        { class: 'panel-head' },
-        h('span', { class: 'panel-title' }, 'Журнал смены'),
-        h(
-          'button',
-          {
-            class: 'btn btn-ghost btn-sm',
-            type: 'button',
-            onclick: async (ev: Event) => {
-              const btn = ev.currentTarget as HTMLButtonElement;
-              const text = s.log.map((e) => `${e.at}  ${e.text}`).join('\n');
-              try {
-                await navigator.clipboard.writeText(text);
-                btn.textContent = 'Скопировано';
-                setTimeout(() => (btn.textContent = 'Скопировать'), 1600);
-              } catch {
-                btn.textContent = 'Не удалось';
-              }
-            },
-          },
-          'Скопировать',
-        ),
-      ),
-    );
-
-    const log = h('div', { class: 'log' });
-    for (const e of s.log) {
-      log.appendChild(
-        h(
-          'div',
-          { class: 'log-row', 'data-kind': e.kind },
-          h('span', { class: 'log-at' }, e.at),
-          h('span', { class: 'log-text' }, e.text),
-        ),
-      );
+  const copyBtn = h('button', { class: 'btn btn-primary', type: 'button' }, 'Скопировать выжимку');
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(handoverText(s));
+      copyBtn.textContent = 'Скопировано';
+      setTimeout(() => (copyBtn.textContent = 'Скопировать выжимку'), 1600);
+    } catch {
+      copyBtn.textContent = 'Не удалось скопировать';
     }
-    logPanel.appendChild(log);
-    root.appendChild(logPanel);
-  }
+  });
 
-  // Что показала смена — связка с вакансией
-  root.appendChild(mapping());
+  root.appendChild(
+    h(
+      'div',
+      { class: 'btn-row' },
+      copyBtn,
+      h(
+        'a',
+        { class: 'btn btn-ghost', href: './resume.pdf', download: 'Кукар_Ярослав_резюме_Приорбанк.pdf' },
+        'PDF · A4',
+      ),
+      h(
+        'a',
+        { class: 'btn btn-ghost', href: './#summary' },
+        'Выжимка на 2 минуты',
+      ),
+    ),
+  );
 
-  // Честные пробелы
   root.appendChild(gaps());
-
-  // План 30/60/90
   root.appendChild(plan());
-
-  // Контакты
-  root.appendChild(contactCard(s));
+  root.appendChild(contacts());
 
   return root;
 }
 
-function verdictFor(score: number, total: number): string {
-  const ratio = score / total;
-  if (ratio >= 0.9) return 'смена закрыта полностью';
-  if (ratio >= 0.6) return 'смена закрыта с замечаниями';
-  if (ratio > 0) return 'часть смены осталась на утро';
-  return 'смена не начата';
-}
-
-function mapping(): HTMLElement {
-  const rows: [string, string][] = [
-    ['Эксплуатация и сопровождение АИС по ITSM', 'Акт 1 · классификация четырёх заявок'],
-    ['Контроль регламентных процедур и полноты загрузки', 'Акт 2 · разрыв цепочки CORE → PBI'],
-    ['Инциденты, анализ первопричин, меры против повтора', 'Акт 3 · RCA и предотвращение'],
-    ['Анализ расхождений данных, корректирующие операции', 'Акт 4 · SQL-сверка и починка витрины'],
-    ['Администрирование доступов и права по ИБ', 'Акт 5 · пять заявок, две ловушки'],
-    ['Эксплуатационное тестирование и обновления', 'Акт 6 · порядок окна и откат'],
-    ['Подготовка и выполнение запросов, отчётность', 'Акт 7 · журнал смены'],
-  ];
-
+/** Паспорт кандидата: то, что рекрутеру нужно в первую очередь. */
+function passport(ratio: string, total: number): HTMLElement {
   const panel = h('section', { class: 'panel' });
   panel.appendChild(
     h(
       'div',
       { class: 'panel-head' },
-      h('span', { class: 'panel-title' }, 'Смена ↔ обязанности вакансии'),
-      chip('7 из 7 закрыто', 'ok'),
+      h('span', { class: 'panel-title' }, 'Паспорт'),
+      chip(`${ratio} ситуаций`, total > 0 ? 'ok' : 'default'),
     ),
   );
 
   const body = h('div', { class: 'panel-body' });
-  for (const [duty, where] of rows) {
+  const rows: [string, string][] = [
+    ['Кандидат', PROFILE.name],
+    ['Роль', 'Специалист по сопровождению программного обеспечения'],
+    ['Отдел', 'Аналитика и управление данными · Приорбанк, Минск'],
+    ['Образование', `${PROFILE.education.university} · ${PROFILE.education.programme} · ${PROFILE.education.years}`],
+    ['Занятость', 'Полная, на месте работодателя; дежурства по графику — принимаю'],
+    ['Опыт в банках', 'Нет. Кейс показывает метод, а не стаж'],
+  ];
+
+  for (const [k, v] of rows) {
     body.appendChild(
       h(
         'div',
-        { class: 'kv' },
-        h('span', { class: 'kv-k', style: 'max-width:62%' }, duty),
-        h('span', { class: 'kv-v', style: "font-family:var(--sans);font-size:12px" }, where),
+        { class: 'kv passport-kv' },
+        h('span', { class: 'kv-k' }, k),
+        h('span', { class: 'kv-v', style: 'font-family:var(--sans);text-align:left' }, v),
       ),
     );
   }
+
   panel.appendChild(body);
   return panel;
 }
 
+/** Сильные стороны и ошибки — наблюдаемые, без оценок «хорошо/плохо». */
+function strengthsAndConcerns(report: ReturnType<typeof buildReport>): HTMLElement {
+  const wrap = h('div', { class: 'stack', style: '--stack-gap:14px' });
+
+  // сильные стороны
+  const sPanel = h('section', { class: 'panel' });
+  sPanel.appendChild(
+    h(
+      'div',
+      { class: 'panel-head' },
+      h('span', { class: 'panel-title' }, 'Что получилось'),
+      chip(`${report.strengths.length}`, 'ok'),
+    ),
+  );
+  const sBody = h('div', { class: 'panel-body stack', style: '--stack-gap:10px' });
+  if (report.strengths.length === 0) {
+    sBody.appendChild(
+      h('p', { class: 'lead', style: 'font-size:0.9rem;max-width:none' },
+        'Пока ни одна ситуация не решена верно — это честный результат, а не повод отказывать: ' +
+          'человек впервые видит эти задачи.'),
+    );
+  }
+  for (const o of report.strengths) {
+    sBody.appendChild(
+      h(
+        'div',
+        { class: 'obs', 'data-ok': 'true' },
+        h('span', { class: 'obs-q mono' }, o.quality),
+        h('p', { class: 'obs-s' }, o.situation),
+        h('p', { class: 'obs-t' }, o.strength),
+      ),
+    );
+  }
+  sPanel.appendChild(sBody);
+  wrap.appendChild(sPanel);
+
+  // ошибки
+  const cPanel = h('section', { class: 'panel' });
+  cPanel.appendChild(
+    h(
+      'div',
+      { class: 'panel-head' },
+      h('span', { class: 'panel-title' }, 'Где ошибался — вопросы для интервью'),
+      chip(`${report.concerns.length}`, report.concerns.length ? 'warn' : 'ok'),
+    ),
+  );
+  const cBody = h('div', { class: 'panel-body stack', style: '--stack-gap:10px' });
+  if (report.concerns.length === 0) {
+    cBody.appendChild(
+      h('p', { class: 'lead', style: 'font-size:0.9rem;max-width:none' },
+        'Ошибок нет. Но это не значит «идеален»: смену проходил человек, который проектировал кейс. ' +
+          'На интервью всё равно стоит проверить поведение в команде.'),
+    );
+  }
+  for (const o of report.concerns) {
+    cBody.appendChild(
+      h(
+        'div',
+        { class: 'obs', 'data-ok': 'false' },
+        h('span', { class: 'obs-q mono' }, o.quality),
+        h('p', { class: 'obs-s' }, o.situation),
+        h('p', { class: 'obs-t' }, o.concern),
+        h('p', { class: 'obs-question' }, h('b', {}, 'Спросить: '), o.question),
+      ),
+    );
+  }
+  cPanel.appendChild(cBody);
+  wrap.appendChild(cPanel);
+
+  // общий список вопросов
+  if (report.questions.length) {
+    const qPanel = h('section', { class: 'panel' });
+    qPanel.appendChild(
+      h(
+        'div',
+        { class: 'panel-head' },
+        h('span', { class: 'panel-title' }, 'Скрипт интервью'),
+        chip('готов к копированию'),
+      ),
+    );
+    const qBody = h('div', { class: 'panel-body' });
+    const list = h('ol', { class: 'questions' });
+    for (const q of report.questions) list.appendChild(h('li', {}, q));
+    qBody.appendChild(list);
+    qPanel.appendChild(qBody);
+    wrap.appendChild(qPanel);
+  }
+
+  return wrap;
+}
+
+/** Пробелы: переформулированы как «что проверить», а не «чего нет». */
 function gaps(): HTMLElement {
   const panel = h('section', { class: 'panel' });
   panel.appendChild(
     h(
       'div',
       { class: 'panel-head' },
-      h('span', { class: 'panel-title' }, 'Чего у меня пока нет'),
+      h('span', { class: 'panel-title' }, 'Чего нет — и что с этим делать'),
       chip('честно'),
     ),
   );
@@ -162,22 +207,28 @@ function gaps(): HTMLElement {
   body.appendChild(
     h(
       'p',
-      { class: 'lead', style: 'font-size:0.92rem;max-width:none' },
-      'Кейс показывает метод, а не производственный стаж. Ниже — то, что я не умею на уровне, ' +
-        'которого требует вакансия, и как собираюсь это закрыть.',
+      { class: 'lead', style: 'font-size:0.9rem;max-width:none' },
+      'Кейс не приписывает опыт, которого нет. Ниже — то, что закрывается обучением, ' +
+        'и формулировка из вакансии, на которую это опирается.',
     ),
   );
 
   for (const gap of PROFILE.honestGaps) {
     body.appendChild(
-      h(
-        'div',
-        { class: 'gap' },
-        h('b', {}, gap.what),
-        h('p', {}, gap.detail),
-      ),
+      h('div', { class: 'gap' }, h('b', {}, gap.what), h('p', {}, gap.detail)),
     );
   }
+
+  body.appendChild(
+    h(
+      'blockquote',
+      { class: 'quote' },
+      h('span', { class: 'mono' }, 'в вакансии: '),
+      '«…согласно утвержденному графику ',
+      h('b', {}, 'после прохождения обучения и приобретения необходимых компетенций'),
+      '».',
+    ),
+  );
 
   panel.appendChild(body);
   return panel;
@@ -211,25 +262,24 @@ function plan(): HTMLElement {
   return panel;
 }
 
-function contactCard(s: ShiftState): HTMLElement {
-  const panel = h('section', { class: 'panel contact' });
+function contacts(): HTMLElement {
+  const panel = h('section', { class: 'panel' });
   panel.appendChild(
     h(
       'div',
       { class: 'panel-head' },
-      h('span', { class: 'panel-title' }, 'Передача смены'),
+      h('span', { class: 'panel-title' }, 'Связаться'),
       chip('06:00'),
     ),
   );
 
-  const body = h('div', { class: 'panel-body stack', style: '--stack-gap:14px' });
-
+  const body = h('div', { class: 'panel-body stack', style: '--stack-gap:12px' });
   body.appendChild(
     h(
       'p',
-      { class: 'lead', style: 'font-size:1rem;max-width:none' },
-      'Смена закрыта. Если подход к работе понятен — напишите: разберу вместе с командой ' +
-        'реальный регламент и первые задачи, а не только учебный кейс.',
+      { class: 'lead', style: 'font-size:0.95rem;max-width:none' },
+      'Смена закрыта. Если метод понятен — напишите: разберу вместе с командой реальный регламент ' +
+        'и первые задачи, а не только учебный кейс.',
     ),
   );
 
@@ -245,8 +295,14 @@ function contactCard(s: ShiftState): HTMLElement {
     h(
       'div',
       { class: 'btn-row' },
-      h('a', { class: 'btn btn-primary', href: `mailto:${'kukar.yar@gmail.com'}?subject=Отклик на вакансию специалиста по сопровождению ПО` }, 'Написать на email'),
-      h('a', { class: 'btn btn-ghost', href: './resume.pdf', download: 'Кукар_Ярослав_резюме_Приорбанк.pdf' }, 'Скачать PDF'),
+      h(
+        'a',
+        {
+          class: 'btn btn-primary',
+          href: 'mailto:kukar.yar@gmail.com?subject=Отклик на вакансию специалиста по сопровождению ПО',
+        },
+        'Написать на email',
+      ),
       h(
         'button',
         {
@@ -263,8 +319,40 @@ function contactCard(s: ShiftState): HTMLElement {
   );
 
   panel.appendChild(body);
-  void s;
   return panel;
 }
 
-void on;
+/** Текст выжимки для буфера обмена. */
+export function handoverText(s: ShiftState): string {
+  const report = buildReport(s);
+  const lines: string[] = [
+    'ВЫЖИМКА ПО КЕЙСУ «НОЧНАЯ СМЕНА В ХРАНИЛИЩЕ ДАННЫХ»',
+    '',
+    `Кандидат: ${PROFILE.name}`,
+    'Роль: специалист по сопровождению программного обеспечения',
+    'Отдел: аналитика и управление данными · Приорбанк, Минск',
+    `${PROFILE.education.university} · ${PROFILE.education.programme} · ${PROFILE.education.years}`,
+    'Занятость: полная, на месте работодателя; дежурства по графику — принимает',
+    'Опыта работы в банках нет — кейс показывает метод, а не стаж.',
+    '',
+    `ИТОГ: верно ${report.ratio} ситуаций.`,
+    '',
+    'СИЛЬНЫЕ СТОРОНЫ:',
+  ];
+
+  if (report.strengths.length === 0) lines.push('• Ни одна ситуация не решена верно.');
+  for (const o of report.strengths) lines.push(`• ${o.quality} — ${o.strength}`);
+
+  lines.push('', 'ГДЕ ОШИБАЛСЯ:');
+  if (report.concerns.length === 0) lines.push('• Ошибок нет (кейс проходил автор, поэтому это не показатель).');
+  for (const o of report.concerns) lines.push(`• ${o.quality}: ${o.concern}`);
+
+  lines.push('', 'ВОПРОСЫ ДЛЯ ИНТЕРВЬЮ:');
+  report.questions.forEach((q, i) => lines.push(`${i + 1}. ${q}`));
+
+  lines.push('', 'ЧЕГО НЕТ (закрывается обучением):');
+  for (const g of PROFILE.honestGaps) lines.push(`• ${g.what}`);
+
+  lines.push('', 'Контакты: kukar.yar@gmail.com · @Kerarty · github.com/Kerarty · +375 44 783-84-89');
+  return lines.join('\n');
+}

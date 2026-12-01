@@ -290,3 +290,342 @@
     font-size: 16px;
   }
 }
+
+/* ==========================================================================
+   Слой для найма: рамка акта и пометка «что это говорит о кандидате»
+   ========================================================================== */
+
+.frame {
+  display: grid;
+  gap: 0;
+  border: 1px solid var(--ink-line);
+  border-left: 3px solid var(--signal);
+  border-radius: var(--radius);
+  background: var(--ink-panel);
+  overflow: hidden;
+}
+
+.frame-main {
+  display: grid;
+  gap: 7px;
+  padding: 14px 15px;
+}
+
+.frame-k {
+  font-size: 9px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--signal);
+}
+
+.frame-text {
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--sky-soft);
+  text-wrap: pretty;
+  max-width: 62ch;
+}
+
+.frame-why {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--smoke);
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+.frame-why b {
+  color: var(--sky);
+  font-weight: 650;
+}
+
+.frame-quote {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 11px 15px 13px;
+  border-top: 1px solid var(--ink-line);
+  background: #101d2b;
+}
+
+.frame-quote-k {
+  font-size: 8.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--smoke);
+}
+
+.frame-quote p {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--sky);
+  font-style: italic;
+  text-wrap: pretty;
+  max-width: 66ch;
+}
+
+/* пометка для рекрутера */
+.candidate-note {
+  display: grid;
+  gap: 4px;
+  margin-top: 2px;
+  padding: 10px 12px;
+  border: 1px dashed color-mix(in srgb, var(--sky) 32%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--sky) 5%, var(--ink-panel));
+}
+.candidate-note[data-ok="true"] {
+  border-color: color-mix(in srgb, var(--ok) 38%, transparent);
+  background: color-mix(in srgb, var(--ok) 5%, var(--ink-panel));
+}
+.candidate-note[data-ok="false"] {
+  border-color: color-mix(in srgb, var(--warn) 42%, transparent);
+  background: color-mix(in srgb, var(--warn) 5%, var(--ink-panel));
+}
+
+.candidate-note-k {
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--smoke);
+}
+
+.candidate-note p {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--sky-soft);
+  text-wrap: pretty;
+  max-width: 62ch;
+}
+
+@media (max-width: 560px) {
+  .frame-main,
+  .frame-quote {
+    padding: 12px;
+  }
+  .frame-text {
+    font-size: 0.92rem;
+  }
+  .frame-why,
+  .frame-quote p,
+  .candidate-note p {
+    font-size: 0.84rem;
+  }
+}
+
+/* ==========================================================================
+   Финал для найма: паспорт, наблюдаемые качества, скрипт интервью
+   ========================================================================== */
+
+.passport-kv {
+  gap: 14px;
+  align-items: baseline;
+}
+.passport-kv .kv-k {
+  flex: 0 0 128px;
+  font-size: 0.84rem;
+}
+
+/* карточка наблюдения */
+.obs {
+  display: grid;
+  gap: 4px;
+  padding: 11px 12px;
+  border: 1px solid var(--ink-line);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+  background: var(--ink-panel);
+}
+.obs[data-ok="true"] {
+  border-left-color: color-mix(in srgb, var(--ok) 65%, transparent);
+}
+.obs[data-ok="false"] {
+  border-left-color: color-mix(in srgb, var(--warn) 70%, transparent);
+}
+
+.obs-q {
+  font-size: 8.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--smoke);
+}
+
+.obs-s {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.obs-t {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--sky);
+  text-wrap: pretty;
+  max-width: 62ch;
+}
+
+.obs-question {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--smoke);
+  padding-top: 5px;
+  border-top: 1px dashed var(--ink-line);
+  margin-top: 3px;
+  text-wrap: pretty;
+}
+.obs-question b {
+  color: var(--signal);
+  font-weight: 600;
+}
+
+.questions {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--sky-soft);
+  text-wrap: pretty;
+}
+
+@media (max-width: 560px) {
+  .passport-kv {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .passport-kv .kv-k {
+    flex: none;
+  }
+  .obs-t,
+  .questions {
+    font-size: 0.84rem;
+  }
+}
+
+/* ==========================================================================
+   Словарь терминов: кнопка «?» в шапке
+   ========================================================================== */
+
+.glossary {
+  position: relative;
+  flex: none;
+}
+
+.glossary-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--ink-line);
+  border-radius: 50%;
+  color: var(--smoke);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  transition: all var(--fast) var(--ease);
+}
+.glossary-btn:hover,
+.glossary-btn[aria-expanded="true"] {
+  border-color: var(--signal);
+  color: var(--signal);
+  background: color-mix(in srgb, var(--signal) 8%, transparent);
+}
+
+.glossary-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 60;
+  width: min(92vw, 380px);
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+  border: 1px solid var(--ink-line);
+  border-radius: var(--radius-lg);
+  background: #13202f;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.9);
+  animation: gloss-in 180ms var(--ease) both;
+}
+
+@keyframes gloss-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+
+.glossary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ink-line);
+  position: sticky;
+  top: 0;
+  background: #13202f;
+}
+
+.glossary-title {
+  font-size: 9px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--signal);
+}
+
+.glossary-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--smoke);
+  font-size: 12px;
+}
+.glossary-close:hover {
+  color: #fff;
+  background: var(--ink-raise);
+}
+
+.glossary-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 4px 0 8px;
+}
+.glossary-list dt {
+  padding: 9px 12px 1px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--signal);
+  letter-spacing: 0.02em;
+}
+.glossary-list dd {
+  margin: 0;
+  padding: 0 12px 9px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--sky);
+  border-bottom: 1px solid #1b2938;
+  text-wrap: pretty;
+}
+.glossary-list dd:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 760px) {
+  .glossary-btn {
+    width: 40px;
+    height: 40px;
+  }
+  .glossary-panel {
+    position: fixed;
+    right: 10px;
+    left: 10px;
+    top: auto;
+    bottom: 12px;
+    width: auto;
+    max-height: 62vh;
+  }
+}

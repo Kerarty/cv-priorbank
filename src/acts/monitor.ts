@@ -4,6 +4,7 @@ import { h, on } from '../core/dom';
 import { store, type ShiftState } from '../core/state';
 import { JOBS } from '../data/shift';
 import { chip, verdict } from '../ui/blocks';
+import { frameBlock, candidateNote } from '../ui/frame';
 
 const CORRECT = 'job_fx_daily';
 
@@ -19,6 +20,8 @@ export function actMonitor(s: ShiftState): HTMLElement {
       chip('5 задач в цепочке'),
     ),
   );
+
+  if (s.mode === 'recruiter') root.appendChild(frameBlock(2));
 
   const panel = h('section', { class: 'panel' });
   panel.appendChild(
@@ -98,10 +101,15 @@ export function actMonitor(s: ShiftState): HTMLElement {
             disabled: !picked,
             onclick: () => {
               const ok = picked === CORRECT;
-              store.update({ monitorDone: ok });
+              store.update((prev) => ({
+                monitorDone: true,
+                mistakes: ok
+                  ? omitKey(prev.mistakes, 'monitor')
+                  : { ...prev.mistakes, monitor: picked ?? '' },
+              }));
               store.log(
-                `Разрыв цепочки: ${labelOf(picked!)} — ${ok ? 'верно' : 'неверно'}`,
-                ok ? 'ok' : 'fail',
+                `Разрыв цепочки: ${labelOf(picked!)} — ${ok ? 'верно' : 'ошибка записана'}`,
+                ok ? 'ok' : 'warn',
               );
             },
           },
@@ -121,27 +129,29 @@ export function actMonitor(s: ShiftState): HTMLElement {
   }
 
   if (s.monitorDone) {
+    const ok = picked === CORRECT;
     root.appendChild(
       verdict(
-        true,
-        'Верно: job_fx_daily упал и заблокировал цепочку. План 23:00, фактического завершения нет, ' +
-          'три следующих шага в статусе blocked. До 00:15 этого никто не заметил — мониторинг следил ' +
-          'только за финальным шагом.',
+        ok,
+        ok
+          ? 'Верно: упал шаг «Загрузка курсов НБ РБ». Он и заблокировал цепочку: план 23:00, ' +
+            'фактического завершения нет, три следующих шага стоят в статусе blocked.'
+          : `Выбран «${labelOf(picked ?? '')}». Он стоит ниже по цепочке и не мог выполниться раньше ` +
+            `предыдущего шага. Упавшее звено — «${labelOf(CORRECT)}»: именно оно держит все остальные. ` +
+            'Ошибка записана и попадёт в выжимку.',
       ),
     );
-    root.appendChild(
-      h(
-        'div',
-        { class: 'note' },
-        h(
-          'div',
-          {},
-          h('b', {}, 'Что проверялось: '),
-          'не «самый красный статус», а голова блокировки. Пока нет курсов, перезапуск следующих задач ' +
-            'ничего не даст: они выполнятся на неполном наборе.',
+    if (s.mode === 'recruiter') {
+      root.appendChild(
+        candidateNote(
+          ok,
+          ok
+            ? 'Ищет упавшее звено, а не перезапускает всё подряд — это системное мышление, а не перебор.'
+            : 'Пока не видит цепочку зависимостей: есть риск тушить следствие вместо причины. ' +
+              'Хороший вопрос на интервью — как он разбирается с последовательными загрузками.',
         ),
-      ),
-    );
+      );
+    }
     root.appendChild(
       h(
         'div',
@@ -154,14 +164,6 @@ export function actMonitor(s: ShiftState): HTMLElement {
         ),
       ),
     );
-  } else if (picked && picked !== CORRECT) {
-    root.appendChild(
-      verdict(
-        false,
-        `${labelOf(picked)} стоит ниже по цепочке и физически не мог выполниться раньше предыдущего шага. ` +
-          'Ищите первую задачу со статусом FAILED.',
-      ),
-    );
   }
 
   return root;
@@ -169,6 +171,12 @@ export function actMonitor(s: ShiftState): HTMLElement {
 
 function labelOf(name: string): string {
   return JOBS.find((j) => j.name === name)?.label ?? name;
+}
+
+function omitKey<T>(obj: Record<string, T>, key: string): Record<string, T> {
+  const next = { ...obj };
+  delete next[key];
+  return next;
 }
 
 function statusLabel(status: string): string {

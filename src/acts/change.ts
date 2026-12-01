@@ -4,6 +4,7 @@ import { h, on } from '../core/dom';
 import { store, type ShiftState } from '../core/state';
 import { CHANGE_DECISION, CHANGE_STEPS, SMOKE_CHECKS } from '../data/shift';
 import { chip, verdict } from '../ui/blocks';
+import { frameBlock, candidateNote } from '../ui/frame';
 
 export function actChange(s: ShiftState): HTMLElement {
   const root = h('div', { class: 'stack', style: '--stack-gap:16px' });
@@ -17,6 +18,8 @@ export function actChange(s: ShiftState): HTMLElement {
       chip('согласовано CAB'),
     ),
   );
+
+  if (s.mode === 'recruiter') root.appendChild(frameBlock(6));
 
   const orderDone = s.changeOrder.length === CHANGE_STEPS.length;
 
@@ -209,13 +212,16 @@ function smokePanel(s: ShiftState): HTMLElement {
 
     on(btn, 'click', () => {
       if (store.get().changeDecision) return;
-      store.update({
+      store.update((prev) => ({
         changeDecision: opt.value,
-        changeDone: opt.correct,
-      });
+        changeDone: true,
+        mistakes: opt.correct
+          ? omitKey(prev.mistakes, 'changeDecision')
+          : { ...prev.mistakes, changeDecision: opt.value },
+      }));
       store.log(
-        `Окно обновления: ${opt.value === 'rollback' ? 'выполнен откат' : 'патч оставлен в проде'} — ${opt.correct ? 'верно' : 'ошибка'}`,
-        opt.correct ? 'ok' : 'fail',
+        `Окно обновления: ${opt.value === 'rollback' ? 'выполнен откат' : 'патч оставлен в проде'} — ${opt.correct ? 'верно' : 'ошибка записана'}`,
+        opt.correct ? 'ok' : 'warn',
         '05:10',
       );
     });
@@ -224,6 +230,17 @@ function smokePanel(s: ShiftState): HTMLElement {
 
     if (jsd === opt.value) {
       body.appendChild(verdict(opt.correct, opt.why));
+      if (s.mode === 'recruiter') {
+        body.appendChild(
+          candidateNote(
+            opt.correct,
+            opt.correct
+              ? 'Готов откатить изменение, если проверка не прошла, — не оставляет систему в подвешенном состоянии.'
+              : 'Может оставить неисправную систему, чтобы не признавать неудачу обновления. ' +
+                'Это ключевой вопрос на интервью: что для него важнее — результат или признание ошибки.',
+          ),
+        );
+      }
     }
   }
 
@@ -249,4 +266,10 @@ function smokePanel(s: ShiftState): HTMLElement {
 
   panel.appendChild(body);
   return panel;
+}
+
+function omitKey<T>(obj: Record<string, T>, key: string): Record<string, T> {
+  const next = { ...obj };
+  delete next[key];
+  return next;
 }

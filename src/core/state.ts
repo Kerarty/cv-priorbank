@@ -3,16 +3,7 @@
  * Прогресс можно сбросить через #reset — как в остальных резюме серии.
  */
 
-export type Mode = 'hr' | 'engineer';
-
-export interface Answer {
-  /** Выбранный вариант / введённое значение */
-  value: string | null;
-  /** Верно ли решено */
-  correct: boolean;
-  /** Сколько попыток понадобилось */
-  attempts: number;
-}
+export type Mode = 'recruiter' | 'engineer';
 
 export interface ShiftState {
   mode: Mode;
@@ -42,6 +33,12 @@ export interface ShiftState {
   changeOrder: string[];
   changeDecision: 'rollback' | 'proceed' | null;
   changeDone: boolean;
+  /**
+   * Реестр ошибок: ключ вида `triage:HD-48211` → выбранный (неверный) вариант.
+   * Ошибка не блокирует движение дальше — она записывается и объясняется.
+   * Это и есть основа выжимки для найма.
+   */
+  mistakes: Record<string, string>;
   /** Журнал смены: что кандидат сделал */
   log: LogEntry[];
 }
@@ -56,7 +53,7 @@ const KEY = 'cv-priorbank-shift-v1';
 
 function fresh(): ShiftState {
   return {
-    mode: 'hr',
+    mode: 'recruiter',
     act: 0,
     reached: 0,
     triage: {},
@@ -75,6 +72,7 @@ function fresh(): ShiftState {
     changeOrder: [],
     changeDecision: null,
     changeDone: false,
+    mistakes: {},
     log: [],
   };
 }
@@ -180,7 +178,9 @@ if (typeof window !== 'undefined') {
     if (location.hash !== '#reset') return;
     clearResetHash();
     store.reset();
-    store.go(0);
+    // Титул показываем без записи хеша, чтобы не перебить маршруты (#summary)
+    store.update({ act: 0, reached: 0 });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   });
 }
 

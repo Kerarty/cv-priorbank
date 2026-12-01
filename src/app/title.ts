@@ -7,6 +7,7 @@
 import { h } from '../core/dom';
 import { store, ACTS_ALL, type ShiftState } from '../core/state';
 import { count } from '../core/format';
+import { glossaryButton } from '../ui/glossary';
 
 interface ActNote {
   note: string;
@@ -44,12 +45,13 @@ export function titleScreen(): HTMLElement {
       ),
       h('span', { class: 'title-vac mono' }, 'Приорбанк · отдел аналитики и управления данными'),
       h('span', { class: 'title-stamp mono' }, 'отклик 2026'),
+      glossaryButton(),
     ),
   );
 
   // ---- смысл ----
   const main = h('div', { class: 'title-main' });
-  main.appendChild(h('p', { class: 'title-kicker mono' }, '22:00 → 06:00 · дежурство на LDWH'));
+  main.appendChild(h('p', { class: 'title-kicker mono' }, '22:00 → 06:00 · одна ночная смена дежурного'));
 
   main.appendChild(
     h(
@@ -64,35 +66,91 @@ export function titleScreen(): HTMLElement {
 
   main.appendChild(
     h(
+      'div',
+      { class: 'explain' },
+      h(
+        'p',
+        {},
+        h('b', {}, 'LDWH'),
+        ' — хранилище данных банка: ночью туда загружаются остатки, курсы валют и проводки, ' +
+          'а утром из них собираются отчёты. Если ночная загрузка ломается, утром отделы видят неверные цифры.',
+      ),
+    ),
+  );
+
+  main.appendChild(
+    h(
       'p',
       { class: 'lead title-lead' },
-      'В 01:20 витрина остатков расходится: ',
+      'Это смена дежурного, который отвечает за такое хранилище. В 01:20 обнаруживается, что ',
       h('b', { class: 'num' }, '1 237'),
-      ' счетов задвоены. Пройдите смену целиком — заявки, регламент, инцидент, ',
-      h('b', { class: 'num' }, 'SQL'),
-      ', доступы, окно обновления.',
+      ' счетов задвоены. Вы пройдёте ночь целиком: от разбора входящих заявок до передачи смены утром.',
+    ),
+  );
+
+  // Три входа: 40 секунд, 2 минуты, вся смена
+  main.appendChild(
+    h(
+      'div',
+      { class: 'entries' },
+      h(
+        'a',
+        { class: 'entry-card', href: '#summary' },
+        h('span', { class: 'entry-time mono' }, '2 минуты'),
+        h(
+          'span',
+          { class: 'entry-body' },
+          h('b', {}, 'Только выжимка'),
+          h('span', {}, 'Без игры: что проверено, что это значит, что спросить на интервью'),
+        ),
+      ),
+      h(
+        'button',
+        {
+          class: 'entry-card entry-card-main',
+          type: 'button',
+          onclick: () => store.go(1),
+        },
+        h('span', { class: 'entry-time mono' }, '40 секунд'),
+        h(
+          'span',
+          { class: 'entry-body' },
+          h('b', {}, started ? 'Продолжить смену' : 'Первый акт'),
+          h('span', {}, 'Разложить 4 заявки — уже видно, как кандидат расставляет приоритеты'),
+        ),
+      ),
+      h(
+        'button',
+        {
+          class: 'entry-card',
+          type: 'button',
+          onclick: () => store.go(startAt(s)),
+        },
+        h('span', { class: 'entry-time mono' }, '6 минут'),
+        h(
+          'span',
+          { class: 'entry-body' },
+          h('b', {}, 'Вся смена'),
+          h('span', {}, '7 актов, живой SQL, финальная выжимка для найма'),
+        ),
+      ),
     ),
   );
 
   main.appendChild(
     h(
       'div',
-      { class: 'title-actions' },
-      h(
-        'button',
-        { class: 'btn btn-primary btn-lg', type: 'button', onclick: () => store.go(startAt(s)) },
-        started ? 'Продолжить смену' : 'Принять смену',
-        h('span', { 'aria-hidden': 'true' }, '→'),
-      ),
+      { class: 'title-sub' },
       h(
         'a',
         {
-          class: 'btn btn-ghost btn-lg',
+          class: 'btn btn-ghost btn-sm',
           href: './resume.pdf',
           download: 'Кукар_Ярослав_резюме_Приорбанк.pdf',
         },
         'PDF · A4',
       ),
+      h('span', { class: 'title-sub-note' }, 'Ошибки не блокируют: они записываются и объясняются'),
     ),
   );
 

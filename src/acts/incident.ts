@@ -4,6 +4,7 @@ import { h, on } from '../core/dom';
 import { store, type ShiftState } from '../core/state';
 import { HYPOTHESES, INCIDENT_TIMELINE, PREVENTIONS } from '../data/shift';
 import { chip, verdict } from '../ui/blocks';
+import { frameBlock, candidateNote } from '../ui/frame';
 
 export function actIncident(s: ShiftState): HTMLElement {
   const root = h('div', { class: 'stack', style: '--stack-gap:16px' });
@@ -17,6 +18,8 @@ export function actIncident(s: ShiftState): HTMLElement {
       chip('витрина остатков'),
     ),
   );
+
+  if (s.mode === 'recruiter') root.appendChild(frameBlock(3));
 
   root.appendChild(timeline());
 
@@ -88,10 +91,15 @@ export function actIncident(s: ShiftState): HTMLElement {
             type: 'button',
             onclick: () => {
               const picked = HYPOTHESES.find((x) => x.id === store.get().rootCause)!;
-              store.update({ incidentDone: picked.correct });
+              store.update((prev) => ({
+                incidentDone: true,
+                mistakes: picked.correct
+                  ? omitKey(prev.mistakes, 'incident')
+                  : { ...prev.mistakes, incident: picked.id },
+              }));
               store.log(
-                `INC-2026-11-12-041: причина — ${picked.correct ? 'верна' : 'гипотеза не подтвердилась'}`,
-                picked.correct ? 'ok' : 'fail',
+                `INC-2026-11-12-041: причина — ${picked.correct ? 'верна' : 'ошибка записана'}`,
+                picked.correct ? 'ok' : 'warn',
               );
             },
           },
@@ -106,6 +114,20 @@ export function actIncident(s: ShiftState): HTMLElement {
           },
           'Изменить',
         ),
+      ),
+    );
+  }
+
+  // Что решение говорит о кандидате — только в режиме рекрутера
+  if (chosen && s.mode === 'recruiter') {
+    const picked = HYPOTHESES.find((x) => x.id === chosen)!;
+    hypBody.appendChild(
+      candidateNote(
+        picked.correct,
+        picked.correct
+          ? 'Ищет причину, а не симптом: такой человек снимет повторяемость, а не только последствия.'
+          : 'Принимает симптом за причину. Это нормальная ошибка новичка — на интервью стоит спросить, ' +
+            'как он отличает причину от следствия.',
       ),
     );
   }
@@ -251,8 +273,14 @@ function preventions(s: ShiftState): HTMLElement {
               const cur = store.get();
               const right = PREVENTIONS.filter((p) => p.correct).map((p) => p.id);
               const ok = right.length === cur.preventions.length && right.every((id) => cur.preventions.includes(id));
-              store.update({ preventionsDone: ok });
-              store.log(`Меры против повтора: ${ok ? 'полный набор' : 'набор неполон'}`, ok ? 'ok' : 'warn');
+              // Акт закрывается в любом случае: неверный набор записывается и объясняется.
+              store.update((prev) => ({
+                preventionsDone: true,
+                mistakes: ok
+                  ? omitKey(prev.mistakes, 'preventions')
+                  : { ...prev.mistakes, preventions: cur.preventions.join(',') },
+              }));
+              store.log(`Меры против повтора: ${ok ? 'полный набор' : 'набор неполон (записано)'}`, ok ? 'ok' : 'warn');
             },
           },
           'Применить меры',
@@ -260,15 +288,26 @@ function preventions(s: ShiftState): HTMLElement {
       ),
     );
   } else {
+    const right = PREVENTIONS.filter((p) => p.correct).map((p) => p.id);
+    const ok = right.length === s.preventions.length && right.every((id) => s.preventions.includes(id));
     body.appendChild(
       verdict(
-        true,
-        'Полный набор: закрыт корень (полнота загрузки), поставлен барьер перед витриной и снижена ' +
-          'вероятность первичного отказа. Ручные перезапуски и запрет пользователям лечат симптом.',
+        ok,
+        ok
+          ? 'Полный набор: закрыт корень (полнота загрузки), поставлен барьер перед витриной и снижена ' +
+              'вероятность первичного отказа. Ручные перезапуски и запрет пользователям лечат симптом.'
+          : 'Набор неполон: нужны меры, которые закрывают причину, — проверка полноты курсов, барьер перед ' +
+              'витриной и снижение вероятности отказа источника. Выбор записан и попадёт в выжимку.',
       ),
     );
   }
 
   root.appendChild(body);
   return root;
+}
+
+function omitKey<T>(obj: Record<string, T>, key: string): Record<string, T> {
+  const next = { ...obj };
+  delete next[key];
+  return next;
 }

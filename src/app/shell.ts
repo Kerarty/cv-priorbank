@@ -11,6 +11,8 @@ import { actAccess } from '../acts/access';
 import { actChange } from '../acts/change';
 import { actHandover } from '../acts/handover';
 import { titleScreen } from './title';
+import { summaryPage } from './summary';
+import { glossaryButton } from '../ui/glossary';
 
 const ACT_RENDERERS: Record<number, (s: ShiftState) => HTMLElement> = {
   1: actTriage,
@@ -33,10 +35,20 @@ export function mount(root: HTMLElement): void {
 
   store.subscribe(() => render());
   render();
+
+  // Смена маршрута (#summary, #reset, возврат на главную) должна перерисовывать экран
+  window.addEventListener('hashchange', () => render());
 }
 
 function render(): void {
   const s = store.get();
+
+  // #summary — отдельный путь на 2 минуты, без игры
+  if (location.hash === '#summary') {
+    app.replaceChildren(summaryPage());
+    return;
+  }
+
   if (s.act === 0) {
     renderTitle();
     return;
@@ -51,7 +63,7 @@ function render(): void {
 
 function renderTitle(): void {
   app.replaceChildren(titleScreen());
-  document.title = 'Ночная смена на LDWH · Ярослав Кукар — сопровождение ПО, Приорбанк';
+  document.title = 'Ночная смена в хранилище данных · Ярослав Кукар — сопровождение ПО, Приорбанк';
 }
 
 /* --------------------------------- шапка --------------------------------- */
@@ -78,6 +90,7 @@ function top(): HTMLElement {
       h(
         'div',
         { class: 'top-right' },
+        s.mode === 'recruiter' ? glossaryButton() : null,
         modeSwitch(s),
         s.act > 0
           ? h(
@@ -110,11 +123,11 @@ function modeSwitch(s: ShiftState): HTMLElement {
       'button',
       {
         type: 'button',
-        'aria-pressed': s.mode === 'hr' ? 'true' : 'false',
-        onclick: () => store.update({ mode: 'hr' }),
-        title: 'Подсказки и готовые запросы',
+        'aria-pressed': s.mode === 'recruiter' ? 'true' : 'false',
+        onclick: () => store.update({ mode: 'recruiter' }),
+        title: 'Объяснения человеческим языком, расшифровка терминов',
       },
-      'HR',
+      'Рекрутер',
     ),
     h(
       'button',
@@ -122,7 +135,7 @@ function modeSwitch(s: ShiftState): HTMLElement {
         type: 'button',
         'aria-pressed': s.mode === 'engineer' ? 'true' : 'false',
         onclick: () => store.update({ mode: 'engineer' }),
-        title: 'Без подсказок, свободный SQL',
+        title: 'Технические формулировки, свободный SQL',
       },
       'Инженер',
     ),

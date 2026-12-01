@@ -4,6 +4,7 @@ import { h, on } from '../core/dom';
 import { store, type ShiftState } from '../core/state';
 import { ACCESS_REQUESTS } from '../data/shift';
 import { chip, verdict } from '../ui/blocks';
+import { frameBlock, candidateNote } from '../ui/frame';
 
 export function actAccess(s: ShiftState): HTMLElement {
   const root = h('div', { class: 'stack', style: '--stack-gap:16px' });
@@ -18,6 +19,8 @@ export function actAccess(s: ShiftState): HTMLElement {
       chip('ИБ · регламент'),
     ),
   );
+
+  if (s.mode === 'recruiter') root.appendChild(frameBlock(5));
 
   root.appendChild(
     h('div', { class: 'note' }, h('div', {}, h('b', {}, 'Правило: '),
@@ -81,6 +84,22 @@ export function actAccess(s: ShiftState): HTMLElement {
     actions.appendChild(denyBtn);
     card.appendChild(actions);
 
+    if (decidedValue && s.mode === 'recruiter') {
+      card.appendChild(
+        candidateNote(
+          isRight,
+          isRight
+            ? req.severity === 'trap'
+              ? 'Видит риск в «разумной» просьбе и держит границу информационной безопасности.'
+              : 'Работает по процедуре: права выдаются с согласованием и сроком.'
+            : req.severity === 'trap'
+              ? 'Может выдать лишние права из добрых побуждений — в банке это нарушение. ' +
+                'Хороший вопрос на интервью: где граница между помощью и превышением прав.'
+              : 'Пока не опирается на процедуру выдачи доступа — это закрывается обучением.',
+        ),
+      );
+    }
+
     if (decidedValue) {
       const rightText = req.correct === 'grant' ? 'выдать' : 'отказать';
       card.appendChild(
@@ -142,14 +161,34 @@ export function actAccess(s: ShiftState): HTMLElement {
     const req = ACCESS_REQUESTS.find((r) => r.id === id)!;
     const next = { ...store.get().access, [id]: value };
     const allSet = ACCESS_REQUESTS.every((r) => next[r.id]);
-    const allCorrect = ACCESS_REQUESTS.every((r) => next[r.id] === r.correct);
-    store.update({ access: next, accessDone: allSet && allCorrect });
+    const key = `access:${id}`;
+    store.update((prev) => ({
+      access: next,
+      accessDone: allSet,
+      mistakes:
+        value === req.correct
+          ? omitKey(prev.mistakes, key)
+          : { ...prev.mistakes, [key]: value },
+    }));
     store.log(
-      `Доступ ${req.who}: ${value === 'grant' ? 'выдан' : 'отклонён'} — ${value === req.correct ? 'верно' : 'ошибка'}`,
-      value === req.correct ? 'ok' : 'fail',
+      `Доступ ${req.who}: ${value === 'grant' ? 'выдан' : 'отклонён'} — ${value === req.correct ? 'верно' : 'ошибка записана'}`,
+      value === req.correct ? 'ok' : 'warn',
     );
-    if (allSet && allCorrect) {
-      store.log('Доступы: все пять заявок рассмотрены верно', 'ok', '03:40');
+    if (allSet) {
+      const right = ACCESS_REQUESTS.filter((r) => next[r.id] === r.correct).length;
+      store.log(
+        right === ACCESS_REQUESTS.length
+          ? 'Доступы: все пять заявок рассмотрены верно'
+          : `Доступы: верно ${right} из ${ACCESS_REQUESTS.length}, ошибки записаны`,
+        right === ACCESS_REQUESTS.length ? 'ok' : 'warn',
+        '03:40',
+      );
     }
   }
+}
+
+function omitKey<T>(obj: Record<string, T>, key: string): Record<string, T> {
+  const next = { ...obj };
+  delete next[key];
+  return next;
 }

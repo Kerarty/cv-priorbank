@@ -4,6 +4,7 @@ import { h, on } from '../core/dom';
 import { store, type ShiftState } from '../core/state';
 import { Dwh, SQL_TASKS, type QueryResult } from '../sql/engine';
 import { chip, verdict, resultTable } from '../ui/blocks';
+import { frameBlock, candidateNote } from '../ui/frame';
 import { money, count } from '../core/format';
 
 let dwhPromise: Promise<Dwh> | null = null;
@@ -49,6 +50,8 @@ export function actReconcile(s: ShiftState): HTMLElement {
       chip(s.fixed ? 'данные исправлены' : 'данные расходятся', s.fixed ? 'ok' : 'fail'),
     ),
   );
+
+  if (s.mode === 'recruiter') root.appendChild(frameBlock(4));
 
   // Загрузка движка
   if (!dwh) {
@@ -320,6 +323,17 @@ function labPanel(s: ShiftState): HTMLElement {
           : `Не совпадает с эталоном: ${lab.check.reason ?? 'другой результат'}.`,
       ),
     );
+    if (s.mode === 'recruiter' && task.id in s.sql) {
+      body.appendChild(
+        candidateNote(
+          Boolean(s.sql[task.id]),
+          s.sql[task.id]
+            ? 'Доводит проверку данных до воспроизводимого результата: не «посмотрел глазами», а посчитал запросом.'
+            : 'Пока не доводит проверку до результата. Это нормально для входа: SQL-практика закрывается за месяц. ' +
+              'Важно, что он пробует и читает ошибку, а не бросает.',
+        ),
+      );
+    }
   }
 
   // «Показать решение»: после двух неудач или в режиме инженера
@@ -366,11 +380,15 @@ async function runTask(taskId: string, sqlInput?: string): Promise<void> {
     lab.check = check;
 
     if (check.ok) {
-      store.update((cur) => ({ sql: { ...cur.sql, [taskId]: true } }));
+      store.update((cur) => ({
+        sql: { ...cur.sql, [taskId]: true },
+        mistakes: omitKey(cur.mistakes, `sql:${taskId}`),
+      }));
       store.log(`Сверка: ${shortGoal(SQL_TASKS.find((t) => t.id === taskId)!.goal)} — зачтено`, 'ok');
     } else {
       store.update((cur) => ({
         attempts: { ...cur.attempts, [taskId]: (cur.attempts[taskId] ?? 0) + 1 },
+        mistakes: { ...cur.mistakes, [`sql:${taskId}`]: 'не сошлось' },
       }));
       store.log(`Сверка: ${shortGoal(SQL_TASKS.find((t) => t.id === taskId)!.goal)} — результат не сошёлся`, 'warn');
     }
@@ -590,4 +608,10 @@ WHERE mart_id NOT IN (
 function rerender(): void {
   const bridge = (window as unknown as { __renderCurrent?: () => void }).__renderCurrent;
   bridge?.();
+}
+
+function omitKey<T>(obj: Record<string, T>, key: string): Record<string, T> {
+  const next = { ...obj };
+  delete next[key];
+  return next;
 }

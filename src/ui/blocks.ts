@@ -2,7 +2,10 @@
 
 import { h, on } from '../core/dom';
 
-export function chip(text: string, kind: 'default' | 'signal' | 'ok' | 'fail' = 'default'): HTMLElement {
+export function chip(
+  text: string,
+  kind: 'default' | 'signal' | 'ok' | 'fail' | 'warn' = 'default',
+): HTMLElement {
   return h('span', { class: `chip${kind === 'default' ? '' : ' chip-' + kind}` }, text);
 }
 
