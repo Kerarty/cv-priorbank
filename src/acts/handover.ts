@@ -48,6 +48,7 @@ export function actHandover(s: ShiftState): HTMLElement {
         { class: 'btn btn-ghost', href: './resume.pdf', download: 'Кукар_Ярослав_резюме_Приорбанк.pdf' },
         'PDF · A4',
       ),
+      h('a', { class: 'btn btn-ghost', href: './#resume' }, 'Просто резюме'),
       h(
         'a',
         { class: 'btn btn-ghost', href: './#summary' },

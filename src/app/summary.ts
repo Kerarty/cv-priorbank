@@ -161,6 +161,7 @@ export function summaryPage(): HTMLElement {
         h('span', { 'aria-hidden': 'true' }, '→'),
       ),
       copyBtn,
+      h('a', { class: 'btn btn-ghost', href: './#resume' }, 'Просто резюме'),
       h(
         'a',
         {

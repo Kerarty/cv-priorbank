@@ -141,6 +141,7 @@ export function titleScreen(): HTMLElement {
     h(
       'div',
       { class: 'title-sub' },
+      h('a', { class: 'btn btn-ghost btn-sm', href: '#resume' }, 'Просто резюме · текст'),
       h(
         'a',
         {

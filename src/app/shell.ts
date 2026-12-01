@@ -12,6 +12,7 @@ import { actChange } from '../acts/change';
 import { actHandover } from '../acts/handover';
 import { titleScreen } from './title';
 import { summaryPage } from './summary';
+import { resumePage } from './resume';
 import { glossaryButton } from '../ui/glossary';
 
 const ACT_RENDERERS: Record<number, (s: ShiftState) => HTMLElement> = {
@@ -46,6 +47,12 @@ function render(): void {
   // #summary — отдельный путь на 2 минуты, без игры
   if (location.hash === '#summary') {
     app.replaceChildren(summaryPage());
+    return;
+  }
+
+  // #resume — обычная страница резюме, читается как документ
+  if (location.hash === '#resume') {
+    app.replaceChildren(resumePage());
     return;
   }
 
